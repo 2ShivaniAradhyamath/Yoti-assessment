@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /><title>GamingYoti - Verify</title></head>
+<body>
+  <h2>Verification</h2>
+  <div id="info"></div>
+  <button id="start">Start Verification</button>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const userId = params.get('userId');
+
+document.getElementById('start').addEventListener('click', async () => {
+  document.getElementById('info').innerText = 'Starting verification...';
+  const res = await fetch('/api/start-verification', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId })
+  });
+  const json = await res.json();
+  if (json.error) {
+    document.getElementById('info').innerText = 'Error: ' + (json.error || JSON.stringify(json));
+    return;
+  }
+
+  // if Yoti sent a redirect URL, go there
+  if (json.redirectUrl) {
+    window.location.href = json.redirectUrl;
+    return;
+  }
+
+  // otherwise show token or instructions
+  document.getElementById('info').innerText = 'Verification started. If this used client SDK, implement client flow with token: ' + (json.clientSessionToken || '');
+  // navigate user to result page to poll later
+  setTimeout(() => { window.location.href = `/result.html?userId=${userId}`; }, 1500);
+});
+</script>
+</body>
+</html>
